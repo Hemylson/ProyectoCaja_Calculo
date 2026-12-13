@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja óptima, por Emilson</title>
+  <meta name="description" content="Calculadora que usa derivadas para hallar la caja de embalaje que menos cuesta.">
+  <meta name="theme-color" content="#10151f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l12 6v14l-12 6-12-6V9z' fill='%23c98a3f'/%3E%3Cpath d='M4 9l12 6 12-6M16 15v14' fill='none' stroke='%2310151f' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="barra-sup">
+    <a class="marca" href="#inicio">Caja óptima <span>por Emilson</span></a>
+    <nav aria-label="Secciones">
+      <a href="#calculo">Gráficas</a>
+      <a href="#como">Paso a paso</a>
+      <a href="#investigacion">Investigación</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="portada">
+      <div class="titular">
+        <h1>La caja de <span id="t-litros">27</span> litros que menos cuesta</h1>
+        <p>Cambia los datos y mira cómo una derivada encuentra las medidas que gastan menos cartón y cinta.</p>
+      </div>
+
+      <form id="datos" class="datos" novalidate>
+        <h2>Tus datos</h2>
+        <div class="campo">
+          <label for="f-litros">Volumen</label>
+          <div class="entrada"><input id="f-litros" type="text" inputmode="decimal" value="27" aria-describedby="e-litros" autocomplete="off"><span>litros</span></div>
+          <p class="error" id="e-litros"></p>
+        </div>
+        <div class="campo">
+          <label for="f-actual">Lado de tu caja actual</label>
+          <div class="entrada"><input id="f-actual" type="text" inputmode="decimal" value="30" aria-describedby="e-actual" autocomplete="off"><span>cm</span></div>
+          <p class="error" id="e-actual"></p>
+        </div>
+        <div class="campo">
+          <label for="f-envios">Envíos al año</label>
+          <div class="entrada"><input id="f-envios" type="text" inputmode="numeric" value="5000" aria-describedby="e-envios" autocomplete="off"><span>cajas</span></div>
+          <p class="error" id="e-envios"></p>
+        </div>
+        <label class="interruptor"><input id="f-solapas" type="checkbox" checked><span></span>Caja con solapas</label>
+        <details>
+          <summary>Precios</summary>
+        <div class="campo">
+          <label for="f-pc">Cartón</label>
+          <div class="entrada"><input id="f-pc" type="text" inputmode="decimal" value="6730" aria-describedby="e-pc" autocomplete="off"><span>COP por m²</span></div>
+          <p class="error" id="e-pc"></p>
+        </div>
+        <div class="campo">
+          <label for="f-pt">Cinta</label>
+          <div class="entrada"><input id="f-pt" type="text" inputmode="decimal" value="156" aria-describedby="e-pt" autocomplete="off"><span>COP por m</span></div>
+          <p class="error" id="e-pt"></p>
+        </div>
+        </details>
+        <details>
+          <summary>Cinta y límites de tamaño</summary>
+        <div class="campo">
+          <label for="f-d">Cinta por costado</label>
+          <div class="entrada"><input id="f-d" type="text" inputmode="decimal" value="5" aria-describedby="e-d" autocomplete="off"><span>cm</span></div>
+          <p class="error" id="e-d"></p>
+        </div>
+        <div class="campo">
+          <label for="f-lmin">Medida mínima</label>
+          <div class="entrada"><input id="f-lmin" type="text" inputmode="decimal" value="10" aria-describedby="e-lmin" autocomplete="off"><span>cm</span></div>
+          <p class="error" id="e-lmin"></p>
+        </div>
+        <div class="campo">
+          <label for="f-lmax">Medida máxima</label>
+          <div class="entrada"><input id="f-lmax" type="text" inputmode="decimal" value="60" aria-describedby="e-lmax" autocomplete="off"><span>cm</span></div>
+          <p class="error" id="e-lmax"></p>
+        </div>
+        </details>
+        <button type="button" id="b-reiniciar" class="boton suave">Usar datos del informe</button>
+      </form>
+
+      <div class="taller">
+        <div id="escena" class="escena" tabindex="0" role="img" aria-label="Caja en 3D. Arrastra o usa las flechas para girarla.">
+          <div class="giro"><div class="lamina"></div></div>
+        </div>
+        <div class="controles">
+          <button type="button" id="b-plegar" class="boton">Armar caja</button>
+          <input id="f-plegado" type="range" min="0" max="100" value="0" aria-label="Nivel de armado de la caja">
+        </div>
+        <p id="pie-caja" class="pie"></p>
+      </div>
+
+      <div class="resultado">
+        <h2>La mejor caja</h2>
+        <p id="aviso" class="aviso" role="alert"></p>
+        <dl class="medidas">
+          <div><dt>Base (x por x)</dt><dd><span id="r-x">0</span> <small>cm</small></dd></div>
+          <div><dt>Altura (h)</dt><dd><span id="r-h">0</span> <small>cm</small></dd></div>
+          <div class="principal"><dt>Costo por caja</dt><dd><span id="r-costo">0</span> <small>COP</small></dd></div>
+          <div><dt id="l-ahorro">Ahorro por caja</dt><dd><span id="r-ahorro">0</span> <small>COP</small></dd></div>
+          <div><dt id="l-anual">Ahorro al año</dt><dd><span id="r-anual">0</span> <small>COP</small></dd></div>
+        </dl>
+        <p id="r-nota" class="pie"></p>
+      </div>
+    </section>
+
+    <section id="calculo" class="seccion">
+      <h2>Mueve el lado y mira la derivada</h2>
+      <p class="intro">La derivada es la pendiente del costo. Donde pasa de negativa a positiva, el costo es el más bajo. Desliza el control o toca una gráfica; la caja de arriba cambia contigo.</p>
+      <div class="explorar">
+        <label for="f-x">Lado de la base</label>
+        <input id="f-x" type="range" step="0.1">
+        <dl>
+          <div><dt>x</dt><dd id="x-lado"></dd></div>
+          <div><dt>h</dt><dd id="x-alto"></dd></div>
+          <div><dt>Costo</dt><dd id="x-costo"></dd></div>
+          <div><dt>C′(x)</dt><dd id="x-der"></dd></div>
+        </dl>
+        <p id="x-veredicto" class="veredicto" aria-live="polite"></p>
+        <button type="button" id="b-optimo" class="boton suave">Ir al óptimo</button>
+      </div>
+      <div class="graficas">
+        <figure>
+          <figcaption>Costo por caja, C(x), en COP</figcaption>
+          <div id="g-costo" class="grafica"></div>
+        </figure>
+        <figure>
+          <figcaption>Derivada, C′(x), en COP por cm</figcaption>
+          <div id="g-derivada" class="grafica"></div>
+        </figure>
+      </div>
+      <h3>Compara cajas del mismo volumen</h3>
+      <div class="desliza">
+        <table id="tabla">
+          <thead><tr><th>Caja</th><th>Lado (cm)</th><th>Alto (cm)</th><th>Costo (COP)</th><th>Frente a la óptima</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="como" class="seccion">
+      <h2>Cómo se calcula, con tus números</h2>
+      <ol id="pasos" class="pasos"></ol>
+    </section>
+
+    <section id="investigacion" class="seccion investigacion">
+      <h2>La investigación</h2>
+      <div class="columnas">
+        <div>
+          <h3>El problema</h3>
+          <p>La caja de cartón se consume en cada despacho, así que una diferencia pequeña por unidad se acumula durante el año. Dos cajas pueden contener lo mismo y gastar cantidades distintas de material.</p>
+          <h3>La pregunta</h3>
+          <p class="pregunta">¿Qué lado de base x y qué altura h minimizan el costo de cartón y cinta de una caja cerrada de base cuadrada que contiene un volumen fijo V, respetando los límites de tamaño?</p>
+          <h3>El objetivo</h3>
+          <p>Hallar esas medidas con el cálculo diferencial de una variable y estimar el ahorro anual frente a la caja que se usa hoy.</p>
+          <h3>Lo que se supone</h3>
+          <ul>
+            <li>El producto ocupa todo el volumen interno.</li>
+            <li>El cartón se paga por área y la cinta por longitud.</li>
+            <li>El espesor del cartón no se tiene en cuenta.</li>
+            <li>No se incluye la pestaña de pegado, la resistencia ni el transporte.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>De dónde salen los precios</h3>
+          <div class="desliza">
+            <table class="mini">
+              <thead><tr><th>Caja (cm)</th><th>COP por caja</th><th>COP por m²</th></tr></thead>
+              <tbody>
+                <tr><td>30 × 30 × 20</td><td>4 150</td><td>6 917</td></tr>
+                <tr><td>30 × 30 × 30</td><td>4 825</td><td>6 701</td></tr>
+                <tr><td>50 × 30 × 30</td><td>6 325</td><td>6 589</td></tr>
+                <tr><td>50 × 50 × 50</td><td>13 425</td><td>6 713</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El promedio es 6 730 COP por m². La caja de 16 × 16 × 12 cm no se incluyó porque cuesta bastante más por m². La cinta vale 156 COP por metro. Precios consultados el 12 de diciembre de 2026.</p>
+          <h3>Alcance de los resultados</h3>
+          <p>Son preliminares. Los envíos al año son un supuesto, una caja alta y angosta puede ser inestable, y el ahorro exige que un proveedor fabrique la medida al mismo precio por m².</p>
+          <h3>Referencias</h3>
+          <ul class="refs">
+            <li>Stewart, J. (2018). <i>Cálculo de una variable: trascendentes tempranas</i> (8.ª ed.). Cengage Learning.</li>
+            <li>Hass, J., Heil, C. y Weir, M. D. (2019). <i>Thomas. Cálculo: una variable</i> (14.ª ed.). Pearson.</li>
+            <li><a href="https://www.iopp.org/files/Fibrebox_Association_Box-Styles_Basics.pdf" rel="noopener" target="_blank">Fibre Box Association. Box styles basics</a></li>
+            <li><a href="https://www.bolsasyempaquescolombia.com/products/combos-cajas-de-carton-corrugadas-nuevas-x-12-unidades" rel="noopener" target="_blank">Bolsas y Empaques Colombia. Precios de cajas</a></li>
+            <li><a href="https://www.homecenter.com.co/homecenter-co/product/90111/cinta-empaque-transparente-100m-x-48mm-x-3und-tesa/106977/" rel="noopener" target="_blank">Homecenter Colombia. Precio de la cinta</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Proyecto de Cálculo Monovariable, por Emilson. Animaciones con Anime.js.</footer>
+
+  <noscript><p class="sin-js">Activa JavaScript para usar la calculadora.</p></noscript>
+  <script src="vendor/anime.umd.min.js"></script>
+  <script src="js/formato.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/box.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
